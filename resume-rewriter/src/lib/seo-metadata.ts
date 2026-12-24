@@ -18,9 +18,9 @@ export type PageMetadata = {
 
 export const PAGE_METADATA: Record<string, PageMetadata> = {
   '/': {
-    title: 'AI Resume Optimizer & ATS Resume Builder | PixelPear',
+    title: 'AI Resume Tailor: Match Your Resume to the Job | PixelPear',
     description:
-      'Create a job-specific, ATS-friendly resume with AI. Match keywords, strengthen achievements, and export a professional resume with PixelPear.',
+      'Upload your resume and target job description. Tailor your experience with AI, choose a professional PDF template, and pay once with no subscription.',
   },
   '/about': {
     title: 'About PixelPear | AI Resume Optimization',
@@ -33,9 +33,9 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
       'Explore ATS optimization, job matching, achievement rewriting, language polishing, LinkedIn guidance, and professional resume templates.',
   },
   '/pricing': {
-    title: 'AI Resume Optimizer Pricing | PixelPear',
+    title: 'AI Resume Tailoring Pricing — No Subscription | PixelPear',
     description:
-      'Compare PixelPear one-time pricing plans for AI resume tailoring, ATS optimization, job matching, and professional resume templates.',
+      'Pay once for AI resume tailoring. Choose the credits you need, use them at your own pace, and avoid recurring subscription charges.',
   },
   '/templates': {
     title: 'Professional ATS Resume Templates | PixelPear',
@@ -48,14 +48,14 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
       'Practical guides to tailoring your resume to a job description, passing applicant tracking systems, and using the right keywords.',
   },
   '/tools/ats-resume-checker': {
-    title: 'Free ATS Resume Checker for International Students | PixelPear',
+    title: 'Free ATS Resume Checker — No Sign-Up | PixelPear',
     description:
-      'Free ATS resume checker. Find formatting, keyword and content problems, plus US resume conventions international students often miss. No sign-up.',
+      'Check resume readability, formatting and relevant job keywords before applying. Free browser-based ATS checker with no sign-up.',
   },
   '/tools/resume-keyword-matcher': {
-    title: 'Free Resume Keyword Matcher: Compare Resume to Job Description | PixelPear',
+    title: 'Free Resume Keyword Matcher — Match a Job Description | PixelPear',
     description:
-      'Paste a job description and your resume to see which required skills and keywords are missing. Free, private, runs in your browser.',
+      'Compare your resume with a job description to find relevant skills and missing keywords. Free, no sign-up, and runs in your browser.',
   },
   '/privacy': {
     title: 'Privacy Policy | PixelPear',
