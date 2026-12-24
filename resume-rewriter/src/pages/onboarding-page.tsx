@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LoginModal } from '@/components/auth/login-modal';
 import { Upload, FileText, Sparkles, ArrowRight, Zap, Shield, Target, Check, ChevronRight, Loader2 } from 'lucide-react';
@@ -74,6 +74,7 @@ export function OnboardingPage() {
     sessionStorage.setItem('onboarding_job_description', jobDescription);
     sessionStorage.setItem('onboarding_resume_text', extractedText);
 
+    window.gtag?.('event', 'resume_tailor_start', { source: 'onboarding' });
     navigate('/dashboard');
   };
 
@@ -94,30 +95,21 @@ export function OnboardingPage() {
           </div>
           
           <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-            Make every job application <span className="gradient-text">a match</span>
+            Stop Sending Generic Resumes. <span className="gradient-text">Start Tailoring.</span>
           </h1>
           
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Job description-specific editing powered by AI that enhances your resume with ATS-optimized keywords 
-            and delivers it in a wide array of professional PDF templates.
+            Tailor your resume to your target job with AI. Highlight your most relevant experience,
+            optimize for ATS keywords, and stand out to recruiters.
           </p>
           
-          {/* Stats */}
-          <div className="flex flex-wrap justify-center gap-8 mt-10">
-            <div className="text-center">
-              <div className="font-mono text-3xl font-bold text-pear-400">94%</div>
-              <div className="text-sm text-muted-foreground">ATS Pass Rate</div>
-            </div>
-            <div className="h-12 w-px bg-border hidden sm:block" />
-            <div className="text-center">
-              <div className="font-mono text-3xl font-bold text-cyan-400">3x</div>
-              <div className="text-sm text-muted-foreground">More Interviews</div>
-            </div>
-            <div className="h-12 w-px bg-border hidden sm:block" />
-            <div className="text-center">
-              <div className="font-mono text-3xl font-bold text-pink-400">10k+</div>
-              <div className="text-sm text-muted-foreground">Resumes Optimized</div>
-            </div>
+          <p className="mt-6 text-sm font-medium text-muted-foreground">
+            No subscription. No account required to get started.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+            <Link to="/tools/ats-resume-checker" className="text-pear-400 underline-offset-4 hover:underline">Free ATS checker</Link>
+            <Link to="/tools/resume-keyword-matcher" className="text-pear-400 underline-offset-4 hover:underline">Free keyword matcher</Link>
+            <Link to="/pricing" className="text-pear-400 underline-offset-4 hover:underline">View pricing</Link>
           </div>
         </div>
 
@@ -252,7 +244,7 @@ export function OnboardingPage() {
                   'Processing...'
                 ) : (
                   <>
-                    Customize My Resume
+                    Tailor My Resume
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
@@ -296,7 +288,7 @@ export function OnboardingPage() {
               </div>
               <h3 className="font-display font-semibold mb-2">Job-Specific Matching</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Our AI analyzes both your resume and target job for perfect keyword alignment.
+                AI helps highlight relevant experience and align your wording with the target job's requirements. Review every change before you apply.
               </p>
             </div>
             
@@ -306,7 +298,9 @@ export function OnboardingPage() {
               </div>
               <h3 className="font-display font-semibold mb-2">Secure & Private</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Your data is encrypted end-to-end and never shared with third parties.
+                We do not sell your personal information. Read our{' '}
+                <Link to="/privacy" className="text-pear-400 underline-offset-4 hover:underline">privacy policy</Link>
+                {' '}to learn how your resume is processed.
               </p>
             </div>
           </div>
