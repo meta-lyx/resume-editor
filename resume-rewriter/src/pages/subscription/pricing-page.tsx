@@ -265,7 +265,7 @@ export function PricingPage() {
             Simple, One-Time Pricing
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
-            Choose Your Plan
+            One-Time Pricing for AI Resume Tailoring
           </h1>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Get AI-powered resume customization with our flexible pricing options. 
