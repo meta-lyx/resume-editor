@@ -174,7 +174,9 @@ export function ToolCta({ title, body }: { title: string; body: string }) {
       <h2 className="text-xl font-semibold">{title}</h2>
       <p className="mt-2 text-muted-foreground">{body}</p>
       <Button asChild className="mt-5">
-        <Link to="/">Optimize my resume with PixelPear</Link>
+        <Link to="/" onClick={() => window.gtag?.('event', 'free_tool_to_tailor_click')}>
+          Tailor my resume
+        </Link>
       </Button>
     </aside>
   );
