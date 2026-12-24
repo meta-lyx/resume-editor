@@ -1,5 +1,8 @@
 # 🎉 DEPLOYMENT SUCCESSFUL! 🎉
 
+> **Historical deployment note:** The live Pages project is now `pixel-pear`. Never commit credentials or put their values directly in a shell command. The examples below prompt for a value; enter only a newly rotated credential from its issuing provider. Treat any previously committed credential as exposed and rotate or revoke it before relying on it. Verify the active deployment and its bindings in the Cloudflare dashboard before updating production.
+
+
 ## ✅ Your AI Resume Editor is LIVE!
 
 **Deployment URL:** https://d76da159.ai-resume-editor.pages.dev  
@@ -93,21 +96,21 @@ Your secrets are already set for Workers, but Pages uses separate secrets.
 cd C:\Users\liyingxuan\Desktop\resume_editing_website
 
 # Set each secret for Pages
-echo "re_UfTvJvia_FK7uW8tViQkcU3NHRQnrCZzJ" | npx wrangler pages secret put RESEND_API_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put RESEND_API_KEY --project-name=pixel-pear
 
-echo "sk-proj-..." | npx wrangler pages secret put OPENAI_API_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put OPENAI_API_KEY --project-name=pixel-pear
 
-echo "sk-ant-..." | npx wrangler pages secret put ANTHROPIC_API_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put ANTHROPIC_API_KEY --project-name=pixel-pear
 
-echo "sk_test_..." | npx wrangler pages secret put STRIPE_SECRET_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put STRIPE_SECRET_KEY --project-name=pixel-pear
 
-echo "pk_test_..." | npx wrangler pages secret put STRIPE_PUBLISHABLE_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put STRIPE_PUBLISHABLE_KEY --project-name=pixel-pear
 
-echo "acfd7a80b1ffe886ccc1f5e46ac9c979" | npx wrangler pages secret put R2_ACCESS_KEY_ID --project-name=ai-resume-editor
+npx wrangler pages secret put R2_ACCESS_KEY_ID --project-name=pixel-pear
 
-echo "f9bd4855ae3445a8a43706c40f7ddee83ff9d349278e7d6e3de0e051483692f1" | npx wrangler pages secret put R2_SECRET_ACCESS_KEY --project-name=ai-resume-editor
+npx wrangler pages secret put R2_SECRET_ACCESS_KEY --project-name=pixel-pear
 
-echo "4bd97db62a6640eca2f65434d6000b345206f819154f4289787031ece6fc7543" | npx wrangler pages secret put BETTER_AUTH_SECRET --project-name=ai-resume-editor
+npx wrangler pages secret put BETTER_AUTH_SECRET --project-name=pixel-pear
 ```
 
 ---
