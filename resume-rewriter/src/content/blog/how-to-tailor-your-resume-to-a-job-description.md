@@ -2,6 +2,7 @@
 title: How to Tailor Your Resume to a Job Description (Step by Step)
 description: A practical, step-by-step method for tailoring your resume to each job description, with before-and-after bullet examples and a 15-minute checklist.
 date: 2026-11-07
+updated: 2026-12-24
 ---
 
 Sending the same resume to every opening is the fastest way to apply and one of the slowest ways to get interviews. Recruiters skim, and most employers run applications through an applicant tracking system (ATS) that lets them search and rank candidates by the skills a role requires. A resume that speaks the language of the job description is easier for both to say yes to.
@@ -59,7 +60,7 @@ What not to do:
 - Do not hide keywords in white text or a tiny font. Recruiters see the parsed text, and it reads as a red flag.
 - Do not repeat the same keyword in every bullet. Two or three natural mentions of a core skill is plenty.
 
-Our guide to [resume keywords](/blog/resume-keywords-from-job-description) goes deeper on finding and placing them.
+Our guide to [resume keywords](/blog/resume-keywords-from-job-description) goes deeper on finding and placing them. Use the [free resume keyword matcher](/tools/resume-keyword-matcher) to compare the posting with your resume before you rewrite.
 
 ## 6. Adjust your skills section
 
@@ -81,4 +82,4 @@ Tailored content only helps if it can be read. Use standard section headings ("E
 
 ## Speed it up
 
-Tailoring is worth doing for every application you care about, but it is repetitive. [PixelPear](/) does the first pass for you: upload your resume, paste the job description, and it highlights the matching keywords, rewrites your bullets around the role, and exports an ATS-friendly PDF in one of our [resume templates](/templates). Review the result, keep what is true to your experience, and send it.
+Tailoring is worth doing for every application you care about, but it is repetitive. [PixelPear](/) does the first pass for you: upload your resume, paste the job description, and it highlights the matching keywords, rewrites your bullets around the role, and exports an ATS-friendly PDF in one of our [resume templates](/templates). Review the result, keep what is true to your experience, and send it. [Start tailoring your resume](/) or [see our one-time pricing](/pricing) before you decide.
