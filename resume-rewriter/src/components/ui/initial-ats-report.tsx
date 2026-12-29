@@ -1,56 +1,123 @@
-import { useState, useEffect, useMemo } from 'react';
-import { 
-  Search, AlertTriangle, Target, FileText, Sparkles, 
-  ArrowRight, ChevronRight, Loader2, CheckCircle
-} from 'lucide-react';
-import { Button } from './button';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, CheckCircle2, FileCheck2, FileText, Lightbulb, MinusCircle, Upload } from 'lucide-react';
+import './initial-ats-report.css';
+
+const stages = [
+  ['Parse', 'Reading your resume…'],
+  ['Analyze', 'Identifying keyword gaps…'],
+  ['Compare', 'Comparing job requirements…'],
+  ['Report', 'Preparing your report…'],
+];
+
+function DocumentArt({ scanning = false }: { scanning?: boolean }) {
+  return (
+    <div className="art" aria-hidden="true">
+      <svg className="dots">
+        <defs>
+          <pattern id="pp-document-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="1" fill="currentColor" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#pp-document-grid)" />
+      </svg>
+      {!scanning && <div className="page back" />}
+      <div className="page">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
+      {scanning ? <div className="scanner" /> : <span className="stamp"><Check className="i" /></span>}
+    </div>
+  );
+}
+
+export function AnalysisProgress() {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    // The API has no intermediate events. Reserve completion for its response.
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const next = Math.min(95, Math.floor((performance.now() - start) / 125));
+      setProgress(next);
+      if (next === 95) window.clearInterval(timer);
+    }, 125);
+    return () => window.clearInterval(timer);
+  }, []);
+  const stage = Math.floor(progress / 25);
+  return (
+    <section className="panel loading" aria-label="Resume analysis progress">
+      <DocumentArt scanning />
+      <h2>Analyzing your resume</h2>
+      <div className="loadhead">
+        <span role="status">{stages[stage][1]}</span>
+        <strong className="pct">{progress}%</strong>
+      </div>
+      <div className="track" role="progressbar" aria-label="Estimated analysis progress"
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+        <div className="fill" style={{ transform: 'scaleX(' + progress / 100 + ')' }} />
+      </div>
+      <ol className="steps">
+        {stages.map(([label], index) => (
+          <li key={label} className={'phase ' + (index < stage ? 'done' : index === stage ? 'active' : '')}
+            aria-current={index === stage ? 'step' : undefined}>
+            <i aria-hidden="true"><Check className="i" /></i>{label}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function DraftReady({ onViewOptimized }: { onViewOptimized: () => void }) {
+  return (
+    <section className="panel draft">
+      <DocumentArt />
+      <h2>Your draft is ready</h2>
+      <p>PixelPear tailored a new version of your resume to address the gaps in this report.</p>
+      <button type="button" className="primary" onClick={onViewOptimized}>View optimized resume</button>
+    </section>
+  );
+}
+
+export function AnalysisGuide() {
+  return (
+    <div className="guide">
+      <h2>Quick start</h2>
+      <ol className="quick">
+        <li><Upload className="i" /><div><b>Upload your resume</b><p>PDF, Word, or image</p></div></li>
+        <li><FileText className="i" /><div><b>Paste the job description</b><p>Include the target role details</p></div></li>
+        <li><FileCheck2 className="i" /><div><b>Get your AI-optimized resume</b><p>Tailored to the job</p></div></li>
+      </ol>
+      <div className="tip">
+        <h3><Lightbulb className="i" />Pro tip</h3>
+        <p>Paste the full job description, including requirements, responsibilities, and qualifications, for a more accurate match.</p>
+      </div>
+    </div>
+  );
+}
+
+function KeywordRow({ words, found = false }: { words: string[]; found?: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const limit = found ? 5 : 8;
+  const Icon = found ? CheckCircle2 : MinusCircle;
+  return (
+    <div className={found ? 'keyword found' : 'keyword miss'}>
+      <h3><Icon className="i" />{found ? 'Found' : 'Missing'} <span>{words.length}</span></h3>
+      <div className="tags">
+        {words.length === 0 && <span className="more">None</span>}
+        {(expanded ? words : words.slice(0, limit)).map(word => <span key={word} className="tag">{word}</span>)}
+        {words.length > limit && (
+          <button type="button" className="more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Show less' : '+' + (words.length - limit) + ' more'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 interface InitialATSReportProps {
   originalContent: string;
   jobDescription: string;
-  isAnalyzing: boolean;
-  onViewOptimized: () => void;
-  analysisComplete: boolean;
 }
 
-const PROCESSING_MESSAGES = [
-  "Analyzing your resume structure...",
-  "Extracting key skills and experience...",
-  "Comparing with job requirements...",
-  "Identifying keyword gaps...",
-  "Calculating ATS compatibility...",
-  "Analyzing keyword match with OpenAI GPT-4...",
-  "Generating optimization recommendations...",
-  "Preparing your personalized report...",
-];
-
-export function InitialATSReport({
-  originalContent,
-  jobDescription,
-  isAnalyzing,
-  onViewOptimized,
-  analysisComplete,
-}: InitialATSReportProps) {
-  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    if (!isAnalyzing) return;
-
-    const interval = setInterval(() => {
-      setCurrentMessageIndex((prev) => (prev + 1) % PROCESSING_MESSAGES.length);
-      setProgress((prev) => Math.min(prev + 12, 95));
-    }, 1500);
-
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
-
-  useEffect(() => {
-    if (analysisComplete) {
-      setProgress(100);
-    }
-  }, [analysisComplete]);
-
+export function InitialATSReport({ originalContent, jobDescription }: InitialATSReportProps) {
   const analysisResults = useMemo(() => {
     const commonWords = new Set([
       'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by',
@@ -85,7 +152,7 @@ export function InitialATSReport({
     const missingKeywords = topKeywords.filter(kw => !originalLower.includes(kw));
 
     const baseScore = 45 + Math.floor(Math.random() * 10);
-    const keywordBonus = Math.round((foundKeywords.length / topKeywords.length) * 20);
+    const keywordBonus = Math.round((foundKeywords.length / Math.max(topKeywords.length, 1)) * 20);
     const initialScore = Math.min(baseScore + keywordBonus, 75);
 
     return {
@@ -97,201 +164,53 @@ export function InitialATSReport({
     };
   }, [originalContent, jobDescription]);
 
-  // Show processing state
-  if (isAnalyzing && !analysisComplete) {
-    return (
-      <div className="border border-border rounded-xl p-8 bg-card">
-        <div className="text-center space-y-6">
-          <div className="relative w-16 h-16 mx-auto">
-            <div className="absolute inset-0 bg-primary/10 rounded-full animate-ping" />
-            <div className="relative w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center border border-primary/20">
-              <Loader2 className="h-8 w-8 text-primary animate-spin" />
-            </div>
-          </div>
+  const { topKeywords, foundKeywords, missingKeywords, initialScore, keywordMatchRate } = analysisResults;
+  const count = topKeywords.length;
+  const missing = missingKeywords.length;
+  const percent = count ? Math.round(foundKeywords.length / count * 100) : null;
 
-          <div className="space-y-2">
-            <h3 className="font-semibold text-lg">Analyzing Your Resume</h3>
-            <p className="text-primary text-sm animate-pulse">
-              {PROCESSING_MESSAGES[currentMessageIndex]}
-            </p>
-          </div>
-
-          <div className="max-w-sm mx-auto space-y-2">
-            <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full bg-primary rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground text-right">{progress}%</p>
-          </div>
-
-          <div className="flex justify-center gap-6 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <div className={`w-2 h-2 rounded-full ${progress > 25 ? 'bg-primary' : 'bg-muted'}`} />
-              <span>Parse</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className={`w-2 h-2 rounded-full ${progress > 50 ? 'bg-primary' : 'bg-muted'}`} />
-              <span>Analyze</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className={`w-2 h-2 rounded-full ${progress > 75 ? 'bg-primary' : 'bg-muted'}`} />
-              <span>Compare</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className={`w-2 h-2 rounded-full ${progress >= 100 ? 'bg-primary' : 'bg-muted'}`} />
-              <span>Report</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Show completed analysis report
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between py-4 border-b border-border">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-amber-500/10 rounded-lg">
-            <FileText className="h-5 w-5 text-amber-500" />
+    <article className="panel report" aria-label="Original resume report">
+      <div className="metrics">
+        <section className="score">
+          <div className="gauge">
+            <svg viewBox="0 0 128 128" aria-hidden="true">
+              <circle cx="64" cy="64" r="57" fill="none" stroke="#343735" strokeWidth="9" />
+              <circle cx="64" cy="64" r="57" fill="none" stroke="var(--gold)" strokeWidth="9"
+                pathLength="100" strokeDasharray={count ? initialScore + ' ' + (100 - initialScore) : '0 100'} />
+            </svg>
+            <div><strong>{count ? initialScore : '—'}</strong><small>/ 100</small></div>
           </div>
           <div>
-            <h3 className="font-semibold">Original Resume Analysis</h3>
-            <p className="text-sm text-muted-foreground">Initial ATS Readiness</p>
+            <h2>ATS score</h2><p>Initial ATS readiness</p>
+            <span className="advice">{count ? 'Below competitive threshold' : 'Not enough data'}</span>
           </div>
-        </div>
-
-        <div className="text-right">
-          <div className="flex items-center gap-2 justify-end">
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
-            <span className="text-3xl font-bold text-amber-500">{analysisResults.initialScore}</span>
-            <span className="text-muted-foreground">/100</span>
+        </section>
+        <section className="match">
+          <div className="numberline"><h2>Keyword match</h2><strong>{percent === null ? '—' : percent + '%'}</strong></div>
+          <div className="segments" aria-hidden="true">
+            {topKeywords.map((word, index) => <i key={word} className={index < foundKeywords.length ? 'matched' : ''} />)}
           </div>
-          <p className="text-xs text-muted-foreground">ATS Score</p>
-        </div>
+          <p>{count ? <><b>{keywordMatchRate}</b> job description keywords found</> : 'No keywords identified'}</p>
+        </section>
       </div>
-
-      {/* Analysis Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Keyword Match */}
-        <div className="border border-border rounded-xl p-4 bg-card">
-          <div className="flex items-center gap-2 mb-3">
-            <Target className="h-4 w-4 text-amber-500" />
-            <h4 className="font-medium text-sm">Keyword Match Rate</h4>
-          </div>
-
-          <div className="mb-3">
-            <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-muted-foreground">From job description</span>
-              <span className="font-mono text-amber-500">{analysisResults.keywordMatchRate}</span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full bg-amber-500 rounded-full transition-all duration-700"
-                style={{ 
-                  width: `${(analysisResults.foundKeywords.length / Math.max(analysisResults.topKeywords.length, 1)) * 100}%` 
-                }}
-              />
-            </div>
-          </div>
-
-          {analysisResults.foundKeywords.length > 0 && (
-            <div>
-              <p className="text-xs text-muted-foreground mb-2">Keywords Found</p>
-              <div className="flex flex-wrap gap-1.5">
-                {analysisResults.foundKeywords.slice(0, 5).map((kw, i) => (
-                  <span 
-                    key={i} 
-                    className="px-2 py-0.5 text-xs bg-green-500/10 text-green-500 rounded flex items-center gap-1"
-                  >
-                    <CheckCircle className="h-3 w-3" />
-                    {kw}
-                  </span>
-                ))}
-                {analysisResults.foundKeywords.length > 5 && (
-                  <span className="px-2 py-0.5 text-xs bg-muted text-muted-foreground rounded">
-                    +{analysisResults.foundKeywords.length - 5}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Missing Keywords */}
-        <div className="border border-destructive/20 rounded-xl p-4 bg-card">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-destructive" />
-            <h4 className="font-medium text-sm">Missing Keywords</h4>
-          </div>
-
-          <p className="text-xs text-muted-foreground mb-3">
-            Key terms from the job description missing from your resume:
+      {count > 0 && (
+        <section className="breakdown">
+          <h2>Keyword breakdown</h2>
+          <p>Which terms from the job description appear in your resume?</p>
+          <KeywordRow words={foundKeywords} found />
+          <KeywordRow words={missingKeywords} />
+        </section>
+      )}
+      <section className="summary">
+        <h2>Analysis summary</h2>
+        {count ? (
+          <p>Your resume scored <b>{initialScore} out of 100</b> and {missing
+            ? <>is missing <b>{missing} keyword{missing === 1 ? '' : 's'}</b> from the job description. Review the draft for ways to highlight relevant skills you already use.</>
+            : <>includes all the keywords identified in the job description. Review your draft before applying.</>}
           </p>
-
-          <div className="flex flex-wrap gap-1.5">
-            {analysisResults.missingKeywords.slice(0, 8).map((kw, i) => (
-              <span 
-                key={i} 
-                className="px-2 py-0.5 text-xs bg-destructive/10 text-destructive rounded"
-              >
-                ✗ {kw}
-              </span>
-            ))}
-          </div>
-
-          {analysisResults.missingKeywords.length > 8 && (
-            <p className="text-xs text-muted-foreground mt-2">
-              +{analysisResults.missingKeywords.length - 8} more gaps
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Summary */}
-      <div className="border border-border rounded-xl p-4 bg-muted/30">
-        <div className="flex items-start gap-3">
-          <div className="p-1.5 bg-amber-500/10 rounded-lg flex-shrink-0">
-            <Search className="h-4 w-4 text-amber-500" />
-          </div>
-          <div>
-            <h4 className="font-medium text-sm mb-2">Analysis Summary</h4>
-            <ul className="space-y-1.5 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <ChevronRight className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>Missing <strong className="text-amber-500">{analysisResults.missingKeywords.length}</strong> key terms from the job description</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <ChevronRight className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span>ATS score: <strong className="text-amber-500">{analysisResults.initialScore}/100</strong> (below competitive threshold)</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA */}
-      <div className="border border-primary/30 rounded-xl p-6 bg-primary/5 text-center">
-        <div className="p-2.5 bg-primary/10 rounded-xl w-fit mx-auto mb-4">
-          <Sparkles className="h-6 w-6 text-primary" />
-        </div>
-        
-        <h3 className="font-semibold text-lg mb-2">
-          Your AI-optimized draft is ready
-        </h3>
-        <p className="text-muted-foreground text-sm max-w-md mx-auto mb-4">
-          We've analyzed your resume and created an optimized version that addresses these gaps.
-        </p>
-
-        <Button onClick={onViewOptimized} size="lg" className="group">
-          <Sparkles className="h-4 w-4 mr-2" />
-          View Optimized Resume
-          <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-        </Button>
-      </div>
-    </div>
+        ) : <p>We couldn’t extract enough terms to score this match. Try including the full job description.</p>}
+      </section>
+    </article>
   );
 }

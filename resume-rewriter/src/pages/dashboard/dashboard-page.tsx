@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
 import { ResumeComparison } from '@/components/ui/resume-comparison';
-import { InitialATSReport } from '@/components/ui/initial-ats-report';
+import { AnalysisGuide, AnalysisProgress, DraftReady, InitialATSReport } from '@/components/ui/initial-ats-report';
 import { LoginModal } from '@/components/auth/login-modal';
 import { AccountInfo } from '@/components/ui/account-info';
 import { TemplateSelectorModal } from '@/components/ui/template-selector-modal';
@@ -80,6 +80,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [extractedText, setExtractedText] = useState<string>('');
   const [resumeTitle, setResumeTitle] = useState<string>('');
+  const [savedName, setSavedName] = useState('');
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState<string>('');
   const [resumeProcessed, setResumeProcessed] = useState(false);
@@ -219,6 +220,7 @@ export function DashboardPage() {
     const duplicate = options.duplicate === true;
 
     setExtractedText(entry.extractedText);
+    setSavedName(entry.resumeFileName || '');
     setResumeTitle(entry.resumeTitle);
     setJobDescription(entry.jobDescription);
     setResumeFile(null);
@@ -276,7 +278,8 @@ export function DashboardPage() {
     setHasPreviousWork(false);
   };
 
-  useEffect(() => {
+  // Resolve the onboarding handoff before painting the upload form.
+  useLayoutEffect(() => {
     const historyId = searchParams.get('historyId');
     if (historyId) {
       const entry = getResumeHistoryEntry(historyId);
@@ -310,6 +313,7 @@ export function DashboardPage() {
 
     if (onboardingText && onboardingJob) {
       // Prioritize onboarding data - load it and show the upload form
+      setSavedName(onboardingFile || '');
       setExtractedText(onboardingText);
       setJobDescription(onboardingJob);
       setResumeTitle(onboardingFile ? onboardingFile.replace(/\.[^/.]+$/, '') : '');
@@ -331,7 +335,7 @@ export function DashboardPage() {
       setHasPreviousWork(false); // New onboarding data, no previous work banner
       // The user already clicked "Customize My Resume" on the onboarding page,
       // so kick off AI processing without requiring a second click.
-      setAutoProcessQueued(true);
+      setAutoProcessQueued(onboardingJob.trim().length >= 50 && !!onboardingFile);
     } else {
       // Check for previous work but don't auto-load it
       loadPersistedData(false);
@@ -465,6 +469,7 @@ export function DashboardPage() {
       if (acceptedFiles.length === 0) return;
 
       const file = acceptedFiles[0];
+      setSavedName('');
       setResumeFile(file);
       const title = file.name.replace(/\.[^/.]+$/, '');
       setResumeTitle(title);
@@ -534,6 +539,7 @@ export function DashboardPage() {
     }
 
     // Start the analysis flow - show the initial report first
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setShowInitialReport(true);
     setIsAnalyzing(true);
     setShowOptimizedComparison(false);
@@ -661,7 +667,7 @@ export function DashboardPage() {
       // Analysis complete - stop analyzing animation but keep showing report
       setIsAnalyzing(false);
       setHasPreviousWork(false); // Clear the "resume previous work" state since we just processed
-      toast.success(`Resume optimized by ${data.provider}!`);
+      // The completed report shows the draft-ready message inline.
     } catch (error: any) {
       toast.error(error.message || 'Processing failed');
       console.error('Processing error:', error);
@@ -1088,6 +1094,7 @@ export function DashboardPage() {
   };
 
   const handleStartOver = () => {
+    setSavedName('');
     setExtractedText('');
     setResumeTitle('');
     setResumeFile(null);
@@ -1139,12 +1146,16 @@ export function DashboardPage() {
     setHasPreviousWork(false); // Hide the banner
   };
 
+  const analyzing = isAnalyzing || autoProcessQueued;
+  const reportMode = (showInitialReport || autoProcessQueued) && !showOptimizedComparison;
+  const displayName = resumeFile?.name || savedName || resumeTitle;
+
   return (
-    <div className="relative min-h-screen">
+    <div className={reportMode ? 'pp-analysis relative min-h-screen' : 'relative min-h-screen'}>
       {/* Background */}
-      <div className="absolute inset-0 grid-pattern opacity-20" />
+      {!reportMode && <div className="absolute inset-0 grid-pattern opacity-20" />}
       
-      <div className="container mx-auto px-4 py-8 relative">
+      <div className={reportMode ? "analysis-wrap" : "container mx-auto px-4 py-8 relative"}>
         {/* Payment Success Banner */}
         {paymentSuccess && (
           <div className="mb-6 glass-card p-4 border-green-500/30 animate-scale-in">
@@ -1168,28 +1179,31 @@ export function DashboardPage() {
           </div>
         )}
 
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="font-display text-2xl font-semibold mb-1">Dashboard</h1>
-          <p className="text-muted-foreground text-sm">
-            {user?.email ? `Welcome, ${user.email.split('@')[0]}` : 'Welcome'} — Upload your resume and customize it for your target job.
-          </p>
-        </div>
+        {reportMode ? (
+          <div className="headwrap">
+            <div className="crumb">
+              <Link to="/" title="Upload a new resume">Dashboard</Link>
+              <span className="slash">/</span>
+              <span className="file"><FileText className="i" />{displayName}</span>
+            </div>
+            <h1>{analyzing ? 'Resume analysis' : 'Original resume analysis'}</h1>
+          </div>
+        ) : (
+          <div className="mb-8">
+            <h1 className="font-display text-2xl font-semibold mb-1">Dashboard</h1>
+            <p className="text-muted-foreground text-sm">
+              {user?.email ? `Welcome, ${user.email.split('@')[0]}` : 'Welcome'} — Upload your resume and customize it for your target job.
+            </p>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="glass-card p-6 md:p-8 animate-fade-in-up">
-              
-              {/* Show Initial ATS Report (intermediate step) */}
-              {showInitialReport && !showOptimizedComparison ? (
-                <InitialATSReport
-                  originalContent={extractedText}
-                  jobDescription={jobDescription}
-                  isAnalyzing={isAnalyzing}
-                  analysisComplete={resumeProcessed}
-                  onViewOptimized={handleViewOptimized}
-                />
+        <div className={reportMode ? "columns" : "grid grid-cols-1 lg:grid-cols-3 gap-8"}>
+          <div className={reportMode ? "left" : "lg:col-span-2 space-y-6"}>
+            <div className={reportMode ? "contents" : "glass-card p-6 md:p-8 animate-fade-in-up"}>
+              {reportMode ? (
+                analyzing ? <AnalysisProgress /> : (
+                  <InitialATSReport originalContent={extractedText} jobDescription={jobDescription} />
+                )
               ) : showOptimizedComparison && resumeProcessed ? (
                 <div>
                   <div className="rounded-2xl bg-green-500/10 border border-green-500/20 p-6 mb-6">
@@ -1476,11 +1490,11 @@ export function DashboardPage() {
             </div>
 
             {/* Resume History — auto-saved local list, named from job description */}
-            <ResumeHistorySection
+            {!analyzing && <ResumeHistorySection
               variant="dashboard"
               limit={3}
               hideWhenEmpty
-              className="animate-fade-in-up"
+              className={reportMode ? "report-history" : "animate-fade-in-up"}
               onOpen={(entry) => {
                 loadHistoryEntryIntoState(entry);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1495,61 +1509,71 @@ export function DashboardPage() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 setTimeout(() => setShowTemplateSelector(true), 150);
               }}
-            />
+            />}
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Quick Start Guide */}
-            <div className="glass-card p-6 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-              <h2 className="font-display text-lg font-semibold mb-4">Quick Start</h2>
+          <aside className={reportMode ? "analysis-sidebar" : "space-y-6"}>
+            {reportMode ? (
+              <>
+                {!analyzing && resumeProcessed && <DraftReady onViewOptimized={handleViewOptimized} />}
+                <AnalysisGuide />
+              </>
+            ) : (
+              <>
+                {/* Quick Start Guide */}
+                <div className="glass-card p-6 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+                  <h2 className="font-display text-lg font-semibold mb-4">Quick Start</h2>
 
-              <ul className="space-y-4">
-                <li className="flex gap-3">
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                    extractedText ? 'bg-green-500/10' : 'bg-primary/10'
-                  }`}>
-                    <Upload className={`h-4 w-4 ${extractedText ? 'text-green-500' : 'text-primary'}`} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm">1. Upload Resume</h3>
-                    <p className="text-muted-foreground text-xs">PDF, Word, or image</p>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                    jobDescription.length >= 50 ? 'bg-green-500/10' : 'bg-primary/10'
-                  }`}>
-                    <FileText className={`h-4 w-4 ${jobDescription.length >= 50 ? 'text-green-500' : 'text-primary'}`} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm">2. Paste Job Description</h3>
-                    <p className="text-muted-foreground text-xs">Target role details</p>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                    resumeProcessed ? 'bg-green-500/10' : 'bg-primary/10'
-                  }`}>
-                    <Sparkles className={`h-4 w-4 ${resumeProcessed ? 'text-green-500' : 'text-primary'}`} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm">3. Get AI-Optimized Resume</h3>
-                    <p className="text-muted-foreground text-xs">Tailored for the job</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
+                  <ul className="space-y-4">
+                    <li className="flex gap-3">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                        extractedText ? 'bg-green-500/10' : 'bg-primary/10'
+                      }`}>
+                        <Upload className={`h-4 w-4 ${extractedText ? 'text-green-500' : 'text-primary'}`} />
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-sm">1. Upload Resume</h3>
+                        <p className="text-muted-foreground text-xs">PDF, Word, or image</p>
+                      </div>
+                    </li>
+                    <li className="flex gap-3">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                        jobDescription.length >= 50 ? 'bg-green-500/10' : 'bg-primary/10'
+                      }`}>
+                        <FileText className={`h-4 w-4 ${jobDescription.length >= 50 ? 'text-green-500' : 'text-primary'}`} />
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-sm">2. Paste Job Description</h3>
+                        <p className="text-muted-foreground text-xs">Target role details</p>
+                      </div>
+                    </li>
+                    <li className="flex gap-3">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                        resumeProcessed ? 'bg-green-500/10' : 'bg-primary/10'
+                      }`}>
+                        <Sparkles className={`h-4 w-4 ${resumeProcessed ? 'text-green-500' : 'text-primary'}`} />
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-sm">3. Get AI-Optimized Resume</h3>
+                        <p className="text-muted-foreground text-xs">Tailored for the job</p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
 
-            {/* Tips Box */}
-            <div className="glass-card p-6 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4">
-                <h3 className="font-medium text-amber-400 mb-2 text-sm">💡 Pro Tip</h3>
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  For best results, paste the complete job description including requirements, responsibilities, and qualifications.
-                </p>
-              </div>
-            </div>
+                {/* Tips Box */}
+                <div className="glass-card p-6 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4">
+                    <h3 className="font-medium text-amber-400 mb-2 text-sm">💡 Pro Tip</h3>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      For best results, paste the complete job description including requirements, responsibilities, and qualifications.
+                    </p>
+                  </div>
+                </div>
+
+              </>
+            )}
 
             {/* Account Info Component */}
             {user && (
@@ -1557,7 +1581,7 @@ export function DashboardPage() {
                 <AccountInfo externalSubscription={subscriptionInfo} />
               </div>
             )}
-          </div>
+          </aside>
         </div>
       </div>
 
